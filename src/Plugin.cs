@@ -6,7 +6,7 @@ namespace KR74 {
  [BepInDependency(Blue,BepInDependency.DependencyFlags.SoftDependency)][BepInDependency(Ifrit,BepInDependency.DependencyFlags.SoftDependency)]
  [BepInDependency("local.su30r.runtime",BepInDependency.DependencyFlags.SoftDependency)][BepInDependency("local.sukhoi.su35s",BepInDependency.DependencyFlags.SoftDependency)]
  public sealed class Plugin:BaseUnityPlugin {
-  public const string Id="com.rvaleworks.kr74",Version="1.0.0";const string Blue="com.nikkorap.blueprinter",Ifrit="local.ifrit.modernization";internal static ManualLogSource Log;internal static ConfigEntry<float> Sheen,EngineVolume;internal static ConfigEntry<bool> EngineSound,Limits,Heavier,OwnComputer,OwnFlame,OwnMovie,Line,Worn,Sight;static ConfigEntry<bool> everywhere;static bool wait;public static AircraftDefinition Definition;static GameObject bank;
+  public const string Id="com.rvaleworks.kr74",Version="1.0.1";const string Blue="com.nikkorap.blueprinter",Ifrit="local.ifrit.modernization";internal static ManualLogSource Log;internal static ConfigEntry<float> Sheen,EngineVolume;internal static ConfigEntry<bool> EngineSound,Limits,Heavier,OwnComputer,OwnFlame,OwnMovie,Line,Worn,Sight;static ConfigEntry<bool> everywhere;static bool wait;public static AircraftDefinition Definition;static GameObject bank;
   void Awake(){
    Log=Logger;Files.Folder=Path.GetDirectoryName(Info.Location);
    Sheen=Config.Bind("Look","CanopySheen",.6f,new ConfigDescription("Strength of the purple, green and yellow sheen on the canopy. 0 turns it off.",new AcceptableValueRange<float>(0,1)));
@@ -23,6 +23,7 @@ namespace KR74 {
    Worn=Config.Bind("Look","WornGlass",true,"Fine scratches, wipe marks and dirt along the frame on the canopy glass, seen from inside, most of all around the sun. Off: the plain glass of the KR-67. Works right away.");
    var chute=Config.Bind("Flight","BrakeChuteFromKmh",130f,new ConfigDescription("Slowest speed in km/h at which the brake chutes open on a runway: wheels on the ground, brakes held for half a second, throttle all the way back. They never open on a ship. 400 or more: they stay packed.",new AcceptableValueRange<float>(60,400)));BrakeChute.FromKmh=chute.Value;chute.SettingChanged+=(a,b)=>BrakeChute.FromKmh=chute.Value;
    Sight=Config.Bind("Look","GunSight",true,"The KR-74's own gunsight, after the F-16's EEGS: a funnel without a lock, a ring with a dot from 3.5 km with one, and a plain cross where the gun points. Off: the game's own sight. Works right away.");
+   Kitchen.Ask(Config.Bind("Livery","WriteLiveryKit",false,"Paint your own skin: set this to true and go to the main menu. The mod writes a folder BepInEx/KR-74 livery kit with the model, the texture sheets, a layered file for image editors, a map with the names of the parts and a how-to, about 110 MB, then sets this back to false. A folder that is already there is never touched."));
    Gunsight.On=Sight.Value;Sight.SettingChanged+=(x,e)=>Gunsight.On=Sight.Value;
    OwnFlame.SettingChanged+=(s,e)=>Flame.Wish=OwnFlame.Value?new Flame.Look():null;if(OwnFlame.Value)Flame.Wish=new Flame.Look();
    var h=new Harmony(Id);

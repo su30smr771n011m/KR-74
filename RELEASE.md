@@ -1,6 +1,6 @@
-# KR-74 1.0.0
+# KR-74 1.0.1
 
-For Nuclear Option 0.35.4 on Windows x64 with BepInEx 5. First release.
+For Nuclear Option 0.35.4 on Windows x64 with BepInEx 5.
 
 A heavy, twin engine strike fighter developed from the Ifrit, the KR-74 is designed to deliver large payloads deep into defended airspace. It features a tandem cockpit, powerful sensors and a 35mm internal cannon. Enlarged internal bays, side bays for heat-seeking missiles and stealthy wing pods allow the KR-74 to carry a wide range of munitions while remaining difficult to detect.
 
@@ -44,6 +44,8 @@ The author has flown test versions of the KR-74 in the full game since 25 Decemb
 
 The list below was done in the game itself, version 0.35.4 with BepInEx 5.4.23.6, in a separate offline copy on one Windows 11 PC. A program flew and measured most of it. The pictures were looked at by eye.
 
+The list was done with 1.0.0 and earlier builds of 1.0.1. This exact build of 1.0.1 was not tested again.
+
 - **First start:** with DirectX 11 and DirectX 12, alone and next to twelve other mods, with damaged files, with a folder that cannot be written to, with the lowest texture setting, without a graphics card, and with a KR-67 that is not the one the mod knows. In that last case the KR-74 stays out with a message and the rest of the game runs as always.
 - **On the ground:** take-off, rolling on grass, hangars, the underground ones too, the start in front of the small shelters, hard landings with up to 49 t.
 - **Carrier:** the lift, the long and the short ramp, a standing start with 49 t, landings on the wires and a missed wire.
@@ -66,5 +68,5 @@ The list below was done in the game itself, version 0.35.4 with BepInEx 5.4.23.6
 - The first start needs a graphics card. A server without one can use the folder `BepInEx/cache/com.rvaleworks.kr74` from a PC with the same versions of the game and the mod.
 - While the paint is made at the first start, the game needs up to 700 MB more memory.
 - The KR-74 is too long for the small concrete shelters. Where a base has nothing bigger, it starts in front of one. Computer pilots do not use that start.
-- Liveries from the Workshop do not work on it.
+- Liveries made for the KR-67 do not fit it.
 - Computer pilots fly and fight with the game's own tactics. They do nothing special with this jet.

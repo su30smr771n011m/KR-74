@@ -56,6 +56,7 @@ namespace KR74.Aam30
         public static void Install(Harmony h, ManualLogSource logger)
         {
             log = logger;
+            AamLaunch.Install(h);
             h.Patch(AccessTools.Method(M, "MotorThrust"), prefix: Patch(nameof(PreMotor)), postfix: Patch(nameof(PostMotor)));
             h.Patch(AccessTools.Method(S, "Initialize"), postfix: Patch(nameof(AfterInitialization)));
             h.Patch(AccessTools.Method(S, "Seek"), postfix: Patch(nameof(AfterSeek)));

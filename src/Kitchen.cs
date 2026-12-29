@@ -12,6 +12,21 @@ namespace KR74 {
   static readonly Dictionary<string,Dish> wait=new Dictionary<string,Dish>();static readonly List<string> todo=new List<string>();static readonly Queue<(string name,Paint.Block data)> ready=new Queue<(string,Paint.Block)>();
   static readonly string[] Shared={"KR74_b","KR74_ao","KR74_m","KR74_n","KR74_dmg_b","KR74_dmg_n"};
   static Paint paint;static Dictionary<string,Paint.Game> game;static List<(string name,Texture from,bool color)> pics;static int phase,pause,tries,limit=-1,all;static volatile bool working;static bool broken;static volatile string failed;static System.Diagnostics.Stopwatch clock;static Word word;
+  // the livery kit: a folder with everything for painting a skin. ask: the setting that wants it, kit: it is being written now
+  static BepInEx.Configuration.ConfigEntry<bool> ask;static volatile bool kit;static volatile string wrote,kitError;static byte[] body;
+  public static void Ask(BepInEx.Configuration.ConfigEntry<bool> e)=>ask=e;
+  /// only in the main menu, and only when nothing else is left to do
+  static void Kit(){
+   if(!donor||GameManager.gameState!=GameState.Menu)return;ask.Value=false;wrote=kitError=null;
+   if(SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null||!File.Exists(At("KR74.paint")))return;
+   try{body=Meshes();kit=true;}catch(Exception e){Plugin.Log.LogError("The livery kit could not be written. "+e);Word.Tell("KR-74: the livery kit could not be written, see BepInEx/LogOutput.log");}}
+  static void WriteKit(){
+   string part=null;
+   try{var root=BepInEx.Paths.BepInExRootPath;string name="KR-74 livery kit";for(int i=2;Directory.Exists(Path.Combine(root,name));i++)name="KR-74 livery kit "+i;                       // never over a folder somebody may have painted in
+    var to=Path.Combine(root,name);part=to+".part";if(Directory.Exists(part))Directory.Delete(part,true);
+    Livery.Write(paint,body,n=>{var b=Sheet(n);if(b!=null)return b;using(var q=paint.Make(n)){b=new byte[q.Size];System.Runtime.InteropServices.Marshal.Copy((IntPtr)q.P,b,0,b.Length);return b;}},part);Directory.Move(part,to);wrote=name;}
+   catch(OperationCanceledException){Drop(part);}catch(Exception e){kitError=e.ToString();Drop(part);}}
+  static void Drop(string part){try{if(part!=null&&Directory.Exists(part))Directory.Delete(part,true);}catch(Exception){}}
   /// sheets still have to be made
   public static bool Busy=>!broken&&(phase>0||todo.Count>0);
   // ------------------------------------------------ what is kept
@@ -66,25 +81,26 @@ namespace KR74 {
   /// The next sheet: first what is on the screen, then the shared sheets, then the skins. Nothing is made ahead when it cannot be kept.
   static string Next(){lock(todo){if(!disk)todo.RemoveAll(n=>!wait.ContainsKey(n));if(todo.Count==0||paint.Stop){working=false;return null;}return todo.OrderBy(n=>(wait.ContainsKey(n)?0:20)+(Array.IndexOf(Shared,n) is int k&&k>=0?k:10)).First();}}
   static void Work(){
-   try{for(string n;(n=Next())!=null;){
+   try{if(kit)WriteKit();
+    for(string n;(n=Next())!=null;){
      var b=paint.Make(n);Keep(n+".tex",b.P,b.Size);lock(todo){todo.Remove(n);if(wait.ContainsKey(n))lock(ready)ready.Enqueue((n,b));else b.Dispose();}
      for(;;){lock(ready)if(ready.Count<2)break;if(paint.Stop)break;Thread.Sleep(5);}}}      // not further ahead of the screen than two sheets
    catch(OperationCanceledException){working=false;}catch(Exception e){failed=e.ToString();working=false;}}
   /// Once per frame while there is something to do. The work itself is done by other threads, this only hands pictures over.
   public static void Step(){
-   if(broken||phase==0&&todo.Count==0)return;
+   if(broken)return;if(phase==0&&todo.Count==0){if(ask==null||!ask.Value)return;Kit();if(!kit)return;}
    try{
     if(failed!=null)throw new Exception(failed);
     switch(phase){
      case 0:if(SystemInfo.graphicsDeviceType==GraphicsDeviceType.Null){todo.Clear();return;}          // a server without a picture needs no paint
-      clock=System.Diagnostics.Stopwatch.StartNew();all=todo.Count;tries=0;word=Word.Make();pics=Pictures();game=new Dictionary<string,Paint.Game>();Full();phase=1;break;
+      clock=System.Diagnostics.Stopwatch.StartNew();all=todo.Count;tries=0;if(word)Obj.Destroy(word.gameObject);word=Word.Make();if(kit)word.Say="KR-74: writing the livery kit";pics=Pictures();game=new Dictionary<string,Paint.Game>();Full();phase=1;break;
      case 1:if(--pause>0)break;
       if(pics.Count>game.Count){var (n,t,c)=pics[game.Count];game[n]=Read(t,c);break;}
       if(paint==null)paint=new Paint(At("KR74.paint"),game,Math.Max(1,Math.Min(6,Environment.ProcessorCount/2)));
       var fit=new[]{"b","m","n","db","dn"}.Select(k=>(k,v:paint.Fits(k))).ToArray();
       if(fit.Any(f=>f.v>0&&f.v<.9f)&&tries++<20){foreach(var g in game.Values)g.Data.Dispose();game.Clear();Full();pause=30;break;}              // the game still shows them in a smaller size
       Back();if(fit.Any(f=>f.v<.9f)){disk=false;Plugin.Log.LogWarning("The sheets of the KR-67 look different from the ones this version was made for, the KR-74 may look a little off: "+string.Join(", ",fit.Select(f=>$"{f.k} {f.v:F2}")));}
-      Plugin.Log.LogInfo($"KR-74: sheets of the KR-67 read after {clock.ElapsedMilliseconds} ms ({string.Join(" ",fit.Select(f=>$"{f.k} {f.v:F3}"))}), making {all} sheets");
+      Plugin.Log.LogInfo($"KR-74: sheets of the KR-67 read after {clock.ElapsedMilliseconds} ms ({string.Join(" ",fit.Select(f=>$"{f.k} {f.v:F3}"))}), {(kit?"writing the livery kit":$"making {all} sheets")}");
       paint.Clean();phase=2;Begin();break;
      case 2:(string name,Paint.Block data) d=default;lock(ready)if(ready.Count>0)d=ready.Dequeue();
       if(d.data==null){if(working)break;lock(ready)if(ready.Count>0)break;if(todo.Count>0)Begin();else Done();break;}
@@ -93,7 +109,9 @@ namespace KR74 {
       d.data.Dispose();break;}}
    catch(Exception e){broken=true;lock(todo)todo.Clear();phase=0;failed=null;Back();if(paint!=null)paint.Stop=true;Plugin.Log.LogError("The paint of the KR-74 could not be made, it stays plain grey. "+e);Word.Tell("KR-74: the paint could not be made, see BepInEx/LogOutput.log");}}
   static void Begin(){working=true;new Thread(Work){IsBackground=true,Priority=System.Threading.ThreadPriority.BelowNormal,Name="KR-74 kitchen"}.Start();}
-  static void Done(){phase=0;Plugin.Log.LogInfo($"KR-74: all {all} sheets made in {clock.Elapsed.TotalSeconds:F1} s{(disk?", kept in BepInEx/cache for the next start":"")}");foreach(var g in game.Values)g.Data.Dispose();game=null;pics=null;paint.Dispose();paint=null;if(word)Obj.Destroy(word.gameObject);word=null;}
+  static void Done(){phase=0;bool k=kit;kit=false;body=null;if(!k)Plugin.Log.LogInfo($"KR-74: all {all} sheets made in {clock.Elapsed.TotalSeconds:F1} s{(disk?", kept in BepInEx/cache for the next start":"")}");foreach(var g in game.Values)g.Data.Dispose();game=null;pics=null;paint.Dispose();paint=null;if(word)Obj.Destroy(word.gameObject);word=null;
+   if(!k)return;if(kitError!=null){Plugin.Log.LogError("The livery kit could not be written. "+kitError);Word.Tell("KR-74: the livery kit could not be written, see BepInEx/LogOutput.log");}
+   else if(wrote!=null){Plugin.Log.LogInfo($"KR-74: livery kit written to BepInEx/{wrote} in {clock.Elapsed.TotalSeconds:F1} s");Word.Tell($"KR-74: your livery kit is ready in BepInEx/{wrote}. Start with README.txt");}}
   /// With lower texture settings the game has its pictures only in half or a quarter of their size. For a moment they are needed whole.
   static void Full(){int now=QualitySettings.globalTextureMipmapLimit;if(now>0){limit=now;QualitySettings.globalTextureMipmapLimit=0;pause=10;}}
   static void Back(){if(limit>0&&QualitySettings.globalTextureMipmapLimit==0)QualitySettings.globalTextureMipmapLimit=limit;limit=-1;}
@@ -102,7 +120,7 @@ namespace KR74 {
   public static void Leave(){lock(todo){todo.Clear();wait.Clear();}if(phase==0)broken=true;}
   /// One line at the lower edge of the screen, only at the first start. It looks like the menus of the game.
   public sealed class Word:MonoBehaviour{
-   string say,now;float until=-1,next;TMPro.TextMeshProUGUI text;RectTransform box,bar;bool dressed,corner;
+   string say,now;internal string Say{set{say=value;}}float until=-1,next;TMPro.TextMeshProUGUI text;RectTransform box,bar;bool dressed,corner;
    static RectTransform Part(string n,Transform on,Color c){var g=new GameObject(n){layer=5};g.transform.SetParent(on,false);var i=g.AddComponent<Image>();i.color=c;i.raycastTarget=false;return i.rectTransform;}
    internal static Word Make(){
     var g=new GameObject("KR74_word"){layer=5};DontDestroyOnLoad(g);var c=g.AddComponent<Canvas>();c.renderMode=RenderMode.ScreenSpaceOverlay;c.sortingOrder=30000;

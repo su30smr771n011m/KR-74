@@ -60,6 +60,7 @@ namespace KR74 {
     case "RadarFaces":{var s=g.AddComponent<RadarFaces>();foreach(var f in (JObject)v)Graft.Put(s,f.Key,f.Value,Find);break;}
     case "TipLamp":{var s=g.AddComponent<TipLamp>();foreach(var f in (JObject)v)Graft.Put(s,f.Key,f.Value,Find);break;}
     case "GearLinks":{var s=g.AddComponent<GearLinks>();foreach(var f in (JObject)v)Graft.Put(s,f.Key,f.Value,Find);break;}
+    case "GearTilt":{var s=g.AddComponent<GearTilt>();foreach(var f in (JObject)v)Graft.Put(s,f.Key,f.Value,Find);break;}
     case "LampGlow":{var s=g.AddComponent<LampGlow>();foreach(var f in (JObject)v)Graft.Put(s,f.Key,f.Value,Find); break;}
     case "EngineMap":g.AddComponent<EngineMap>();break;
     case "Spool":{var s=g.AddComponent<Spool>();foreach(var f in (JObject)v)Graft.Put(s,f.Key,f.Value,Find);break;}
@@ -77,7 +78,7 @@ namespace KR74 {
    var drop=new HashSet<Renderer>(q["take_out_of_LOD0"].Select(n=>Find((string)n).GetComponent<Renderer>()));
    GlassWear.Make(Find("Multirole1/fuselage_F/cockpit/canopyHinge/canopyFrame_R/canopy_R_int"));
    l[0].renderers=l[0].renderers.Where(r=>r&&!drop.Contains(r)).Concat(q["add_to_LOD0"].Select(n=>Find((string)n).GetComponentInChildren<Renderer>(true))).Append(CanopyLine.Make(Find("Multirole1/fuselage_F/cockpit/canopyHinge/canopyFrame_R/canopy_R_int"),Mat("Aircraft_wheels").shader)).Where(r=>r).Distinct().ToArray();
-   g.SetLODs(l);g.RecalculateBounds();}
+   g.SetLODs(l);g.RecalculateBounds();if(!g.GetComponent<WreckLod>())g.gameObject.AddComponent<WreckLod>();}
   public Material Mat(string n)=>mats.TryGetValue(n,out var m)?m:throw new KeyNotFoundException("the KR-67 has no material "+n);
   /// The same metal and gloss sheet at half size, its metalness times f.
   static Texture2D Dull(Texture t,float f){

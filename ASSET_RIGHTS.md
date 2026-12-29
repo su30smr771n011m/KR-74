@@ -18,7 +18,7 @@ Copyright (c) 2026 RValeWorks for original artwork. All rights reserved.
 - The emblems of the two factions.
 - Weapons, effects, the open canopies of the brake chutes, cockpit instruments, warnings, and the recordings of jet engines that two layers of the engine sound are made from while the game starts.
 
-The mod reads these parts from the running game, reshapes and repaints them, and keeps the result in `BepInEx/cache/com.rvaleworks.kr74` on that PC. No game file is changed. Please do not pass that folder on.
+The mod reads these parts from the running game, reshapes and repaints them, and keeps the result in `BepInEx/cache/com.rvaleworks.kr74` on that PC. No game file is changed. Please do not pass that folder on. The same goes for the livery kit in `BepInEx/KR-74 livery kit`, which is only written when a player asks for it: its model and panel detail are made from the KR-67. Skins painted with it can be shared, for Nuclear Option.
 
 Nuclear Option and its artwork belong to Shockfront Studios. No ownership or endorsement is claimed. Nothing was taken from the work of other mod or livery authors.
 

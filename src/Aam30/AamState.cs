@@ -14,6 +14,14 @@ namespace KR74.Aam30
         // instrument. An estimate never counts as a new packet or radar fix.
         internal float Memory { get; private set; } = None;
         internal bool Recall(float now) => Memory>=0 && Memory<=now;
+        // A legitimate pre-release observation can have aged out of the HQ
+        // window during the rail delay. Seed memory without renewing the link.
+        internal bool SeedLaunch(float now,float stamp)
+        {
+            if(launched || Memory>=0 || !(stamp>=0 && stamp<=now))return false;
+            Memory=stamp;
+            return true;
+        }
         internal bool Remember(float now,float stamp)
         {
             if(!(stamp>=0 && stamp<=now && stamp>Memory))return false;

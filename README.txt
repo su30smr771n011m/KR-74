@@ -1,4 +1,4 @@
-KR-74 1.0.0
+KR-74 1.0.1
 For Nuclear Option 0.35.4, Windows x64
 RValeWorks
 
@@ -12,9 +12,11 @@ game once with it. Extract the folder
 com.rvaleworks.kr74 into BepInEx/plugins and keep all its files
 together. No other mods are required.
 
-UPDATE FROM A TEST VERSION
-Close the game, delete the old folder KR74 first and put the new one in.
-Missions that use the KR-74 keep working.
+UPDATE
+Close the game, delete the old folder com.rvaleworks.kr74 and put the new
+one in. If you had a test version, delete its folder KR74 as well. The
+jet is built once more at the next start. Missions that use the KR-74
+keep working.
 
 THE FIRST START
 The jet is built on your PC from your own copy of the KR-67 the first
@@ -73,13 +75,21 @@ radar you aim at. They live from the capacitor, watch it.
 GOOD TO KNOW
 In multiplayer everyone needs the same version. It was only tested with
 two copies of the game on one PC, not over the internet.
-Workshop liveries of the KR-67 do not fit. Eight liveries are included,
+Liveries made for the KR-67 do not fit. Eight liveries are included,
 four for each faction.
 The second seat has its own screens. There is no second player for it.
 Settings are in BepInEx/config/com.rvaleworks.kr74.cfg: sheen of the
 canopy, engine sound, whether other aircraft may use the AAM-30, and
 whether missions that forbid the KR-67 forbid the KR-74 too.
 Back up missions that use the KR-74 before you update or remove the mod.
+
+PAINT YOUR OWN SKIN
+Open BepInEx/config/com.rvaleworks.kr74.cfg, set WriteLiveryKit to true
+and start the game. In the main menu the mod writes a folder
+BepInEx/KR-74 livery kit, about 110 MB: the model, the texture sheets, a
+layered file for image editors, a map with the names of the parts, a
+script that sets up Blender, and a how-to. It is made from your own copy
+of the game. Share your finished skin, not that folder.
 
 NO GAME FILES INCLUDED
 The jet is built on your PC from your own copy of the KR-67. If a game

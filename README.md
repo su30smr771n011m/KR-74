@@ -2,12 +2,13 @@
 
 A heavy, twin engine strike fighter for Nuclear Option, from RValeWorks, developed from the KR-67 Ifrit. Two seats, large weapon bays, side bays for heat seekers, a 35 mm cannon behind a flap, and fuel for a deep strike.
 
-Version 1.0.0, for Nuclear Option 0.35.4 on Windows x64 with BepInEx 5.
+Version 1.0.1, for Nuclear Option 0.35.4 on Windows x64 with BepInEx 5.
 
 - **Download:** the zip on the [releases page](../../releases/latest).
 - **Install:** close the game and extract the folder `com.rvaleworks.kr74` into `BepInEx/plugins`. No other mods are required.
 - **First start:** hull and paint are made from your own copy of the game. That takes less than a minute on a normal PC, a small message on the screen shows how far it is. The result is kept in `BepInEx/cache` and needs about 480 MB.
 - **How to fly it, weapons, good to know:** [README.txt](README.txt)
+- **Paint your own skin:** set `WriteLiveryKit` to true in `BepInEx/config/com.rvaleworks.kr74.cfg` and start the game. The mod writes a kit with model, sheets, map and how-to into `BepInEx/KR-74 livery kit`.
 - **What is in it, what is tested, known limits:** [RELEASE.md](RELEASE.md)
 
 ## No game files

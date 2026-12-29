@@ -2,7 +2,7 @@ using System;using System.Collections.Generic;using System.IO;using System.IO.Co
 namespace KR74 {
  /// Puts the KR-74's sheets together on the player's own PC: our paint layers from KR74.paint over the panel detail of the KR-67 that is installed there. Nothing of the game lies in our file.
  /// Knows nothing of Unity, so that it can be tested alone. All pictures have their top row first.
- unsafe sealed class Paint:IDisposable {
+ unsafe sealed partial class Paint:IDisposable {
   /// memory the garbage collector never sees
   public sealed class Block:IDisposable{public byte* P;public readonly long Size;public Block(long n){Size=n;P=(byte*)Marshal.AllocHGlobal((IntPtr)n);}public void Dispose(){if(P!=null)Marshal.FreeHGlobal((IntPtr)P);P=null;GC.SuppressFinalize(this);}~Block(){Dispose();}}
   /// a picture of the game: four bytes a pixel, side a power of two
@@ -22,7 +22,7 @@ namespace KR74 {
   public bool Has(string k)=>dir.ContainsKey(k);
   public BinaryReader Open(string k){var (at,len)=dir[k];var b=new byte[len];using(var f=File.OpenRead(file)){f.Position=at;for(int n=0;n<len;){int q=f.Read(b,n,len-n);if(q<=0)throw new EndOfStreamException(k);n+=q;}}return new BinaryReader(new MemoryStream(b));}
   static byte[] Inflate(byte[] b,int at,int len,int size){var o=new byte[size];using(var d=new DeflateStream(new MemoryStream(b,at,len),CompressionMode.Decompress))for(int n=0;n<size;){int q=d.Read(o,n,size-n);if(q<=0)throw new EndOfStreamException();n+=q;}return o;}
-  static byte[] Packed(BinaryReader r){int size=r.ReadInt32(),len=r.ReadInt32();return Inflate(r.ReadBytes(len),0,len,size);}
+  internal static byte[] Packed(BinaryReader r){int size=r.ReadInt32(),len=r.ReadInt32();return Inflate(r.ReadBytes(len),0,len,size);}
   static int[] Table(BinaryReader r,out byte[] rest){int n=r.ReadInt32();var at=new int[n+1];for(int i=0;i<n;i++)at[i+1]=at[i]+r.ReadInt32();rest=r.ReadBytes(at[n]);return at;}
   Place Where(int n){var k="place"+n;lock(places){if(places.TryGetValue(k,out var p))return p;using(var r=Open(k)){p=new Place{N=r.ReadInt32(),Rows=r.ReadInt32()};int m=r.ReadInt32();p.M=new double[6*m];p.Turn=new float[3*m];for(int i=0;i<6*m;i++)p.M[i]=r.ReadDouble();for(int i=0;i<3*m;i++)p.Turn[i]=r.ReadSingle();p.At=Table(r,out p.Data);}return places[k]=p;}}
   Layer Ours(string k){using(var r=Open(k)){var l=new Layer{N=r.ReadInt32(),Rows=r.ReadInt32(),Chan=r.ReadInt32()};l.At=Table(r,out l.Data);return l;}}
